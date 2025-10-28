@@ -201,6 +201,16 @@ export default function AdminLayout({ title = 'Admin', children }) {
                                     </button>
                                 ))}
                             </div>
+                            {/* Live Chat button */}
+                            <button
+                                type="button"
+                                onClick={() => { try { if (window.fcWidget && typeof window.fcWidget.open === 'function') { window.fcWidget.open(); return; } } catch (e) {} setSupportOpen(true); }}
+                                className="hidden items-center gap-2 rounded-md bg-emerald-600 px-3 py-1.5 text-sm text-white ring-1 ring-emerald-400/40 hover:bg-emerald-700 sm:inline-flex"
+                                title="Live Chat"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2H8l-4 4v-4H4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+                                Live Chat
+                            </button>
                             {/* Social icons */}
                             <div className="hidden items-center gap-3 sm:flex">
                                 <a href="#" aria-label="LinkedIn" className="text-white/90 hover:text-white">

@@ -1,8 +1,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
+import ContactSupportModal from '@/Components/ContactSupportModal.jsx';
+import { useState } from 'react';
 
 export default function JobShow() {
   const { job, company, location, qualification } = usePage().props;
+  const [supportOpen, setSupportOpen] = useState(false);
   return (
     <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">{job.title}</h2>}>
       <Head title={job.title} />
@@ -38,11 +41,18 @@ export default function JobShow() {
               </div>
             )}
           </div>
-          <div className="mt-4 text-right">
-            <Link href={route('jobs.index')} className="text-emerald-600 hover:underline">Back to Jobs</Link>
+          <div className="mt-4 flex items-center justify-between">
+            <Link href={route('jobs.index')} className="text-blue-700 hover:underline">Back to Jobs</Link>
+            <button onClick={()=>setSupportOpen(true)} className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">Contact</button>
           </div>
         </div>
       </div>
+      <ContactSupportModal
+        open={supportOpen}
+        onClose={()=>setSupportOpen(false)}
+        initialSubject={`Job Inquiry: ${job.title}`}
+        initialMessage={`Hello, I'm interested in the job "${job.title}" at ${company?.title || 'your company'}.\n\nCould you please provide more details?`}
+      />
     </AuthenticatedLayout>
   );
 }

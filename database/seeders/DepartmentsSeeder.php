@@ -11,17 +11,19 @@ class DepartmentsSeeder extends Seeder
     {
         $now = now();
         $departments = [
-            'Computer Science',
-            'Electronics',
-            'Information Systems',
-            'Civil Engineering',
-            'Mechanical Engineering',
-            'Electrical Engineering',
-            'Data Science',
+            'Computer Engineering',
             'Software Engineering',
-            'Accounting',
-            'Finance',
+            'Electrical Engineering',
+            'Electronics & Telecommunication Engineering',
+            'Mechanical Engineering',
+            'Civil Engineering',
+            'Environmental Engineering',
+            'Biomedical Engineering',
+            'Industrial Engineering',
+            'Mechatronics Engineering',
         ];
+
+        DB::table('departments')->whereNotIn('name', $departments)->delete();
 
         foreach ($departments as $name) {
             DB::table('departments')->updateOrInsert(

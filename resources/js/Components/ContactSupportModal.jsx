@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import { useI18n } from '@/i18n/Translator.jsx';
 
-export default function ContactSupportModal({ open, onClose }) {
+export default function ContactSupportModal({ open, onClose, initialSubject = '', initialMessage = '' }) {
   const { props } = usePage();
   const user = props?.auth?.user || {};
   const prefillPhone = props?.candidateProfile?.phone || props?.profile?.phone || '';
@@ -21,12 +21,17 @@ export default function ContactSupportModal({ open, onClose }) {
     if (!open) {
       reset();
       clearErrors();
+      return;
     }
-  }, [open]);
+    // Prefill subject/message when provided
+    if (initialSubject) setData('subject', (prev) => prev || initialSubject);
+    if (initialMessage) setData('message', (prev) => prev || initialMessage);
+  }, [open, initialSubject, initialMessage]);
 
   const submit = (e) => {
     e.preventDefault();
-    transform((d) => d);
+    const token = (typeof document !== 'undefined') ? (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') : '';
+    transform((d) => ({ ...d, _token: token }));
     post(route('support.ticket'), {
       forceFormData: true,
       onSuccess: () => {
@@ -85,7 +90,7 @@ export default function ContactSupportModal({ open, onClose }) {
               onChange={(e)=>setData('subject', e.target.value)}
               placeholder={t('dashboard.support.subject_placeholder') || 'What is this about?'}
               maxLength={120}
-              className="mt-1 block w-full rounded-md border border-gray-300 bg-white text-gray-900 placeholder-gray-400 shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200 focus:ring-opacity-50"
+              className="mt-1 block w-full rounded-md border border-gray-300 bg-white text-gray-900 placeholder-gray-400 shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
             />
             <div className="mt-1 flex justify-between text-xs text-gray-500">
               <span>{errors.subject && <span className="text-red-600">{errors.subject}</span>}</span>
@@ -102,7 +107,7 @@ export default function ContactSupportModal({ open, onClose }) {
               value={data.message}
               onChange={(e)=>setData('message', e.target.value)}
               placeholder={t('dashboard.support.describe_placeholder') || 'Please include steps, expected behavior, and any error messages.'}
-              className="mt-1 block w-full rounded-md border border-gray-300 bg-white text-gray-900 placeholder-gray-400 shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200 focus:ring-opacity-50"
+              className="mt-1 block w-full rounded-md border border-gray-300 bg-white text-gray-900 placeholder-gray-400 shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
               required
             />
             {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message}</p>}

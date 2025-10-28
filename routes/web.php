@@ -16,6 +16,9 @@ use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\AdminUsersController;
 use App\Notifications\ApplicationStatusUpdated;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\Admin\ProjectApprovalController;
+use App\Http\Controllers\PropertyController;
 
 Route::get('/', function () {
     $categories = ['full_time','part_time','internship','scholarship','tender'];
@@ -109,6 +112,12 @@ Route::get('/', function () {
         'heroImageUrl' => url('images/hero.jpg'),
     ]);
 });
+
+// Public Projects
+Route::get('/projects/{slug}', [ProjectController::class, 'showPublic'])->name('public.projects.show');
+
+// Public Properties
+Route::get('/properties/{slug}', [PropertyController::class, 'showPublic'])->name('public.properties.show');
 
 // Public Jobs
 Route::get('/jobs', [\App\Http\Controllers\JobsController::class, 'index'])->name('jobs.index');
@@ -265,6 +274,52 @@ Route::middleware('auth')->group(function () {
     Route::get('/locations/districts', [LocationsController::class, 'districts'])->name('locations.districts');
     Route::get('/locations/sectors', [LocationsController::class, 'sectors'])->name('locations.sectors');
 
+    // Engineer Projects (Dashboard)
+    Route::prefix('dashboard')->group(function () {
+        Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+        Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+        Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
+        Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+        Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+
+        // Engineer Properties CRUD
+        Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+        Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
+        Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
+        Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit');
+        Route::put('/properties/{property}', [PropertyController::class, 'update'])->name('properties.update');
+        Route::delete('/properties/{property}', [PropertyController::class, 'destroy'])->name('properties.destroy');
+
+        // Dashboard API: My Projects summary and recent projects
+        Route::get('/api/my-projects', function () {
+            if (!Schema::hasTable('projects')) {
+                return response()->json(['counts' => ['total'=>0,'approved'=>0,'pending'=>0,'rejected'=>0], 'recent' => []]);
+            }
+            $uid = Auth::id();
+            $counts = [
+                'total' => DB::table('projects')->where('user_id',$uid)->count(),
+                'approved' => DB::table('projects')->where('user_id',$uid)->where('is_approved', true)->count(),
+                'pending' => DB::table('projects')->where('user_id',$uid)->where('is_approved', false)->whereNull('approved_at')->count(),
+                'rejected' => DB::table('projects')->where('user_id',$uid)->where('is_approved', false)->whereNotNull('approved_at')->count(),
+            ];
+            $recent = DB::table('projects')
+                ->leftJoin('provinces','provinces.id','=','projects.province_id')
+                ->leftJoin('districts','districts.id','=','projects.district_id')
+                ->leftJoin('sectors','sectors.id','=','projects.sector_id')
+                ->where('projects.user_id', $uid)
+                ->orderByDesc('projects.id')
+                ->limit(5)
+                ->get([
+                    'projects.id','projects.name','projects.status','projects.is_approved','projects.approved_at','projects.created_at',
+                    DB::raw('COALESCE(provinces.name, "") as province'),
+                    DB::raw('COALESCE(districts.name, "") as district'),
+                    DB::raw('COALESCE(sectors.name, "") as sector'),
+                ]);
+            return response()->json(['counts' => $counts, 'recent' => $recent]);
+        })->name('dashboard.api.my_projects');
+    });
+
     // Admin Dashboard (basic stats)
     Route::get('/admin', function () {
         $stats = [
@@ -316,6 +371,42 @@ Route::middleware('auth')->group(function () {
         Route::get('/applications', function () {
             return Inertia::render('Admin/Applications/Index');
         })->name('applications.index');
+
+        // Project approvals
+        Route::get('/projects', [ProjectApprovalController::class, 'index'])->name('projects.index');
+        Route::post('/projects/{project}/approve', [ProjectApprovalController::class, 'approve'])->name('projects.approve');
+        Route::post('/projects/{project}/reject', [ProjectApprovalController::class, 'reject'])->name('projects.reject');
+
+        // Property approvals (simple closures for now)
+        Route::get('/properties', function() {
+            if (!Schema::hasTable('properties')) return Inertia::render('Admin/Properties/Index', ['items'=>['data'=>[]]]);
+            $status = request('status');
+            $per = (int) request('per_page', 10);
+            $qb = DB::table('properties')
+                ->leftJoin('users','users.id','=','properties.user_id')
+                ->when($status, fn($w)=>$w->where('properties.status',$status))
+                ->select('properties.id','properties.title','properties.type','properties.purpose','properties.price','properties.currency','properties.status','properties.featured','properties.slug', DB::raw("COALESCE(users.name,'') as user_name"))
+                ->latest('properties.id');
+            $rows = $qb->paginate($per);
+            return Inertia::render('Admin/Properties/Index', ['items'=>$rows]);
+        })->name('properties.index');
+        Route::post('/properties/{property}/approve', function($id){
+            if (!Schema::hasTable('properties')) abort(404);
+            DB::table('properties')->where('id',$id)->update(['status'=>'approved','approved_by'=>Auth::id(),'approved_at'=>now(),'updated_at'=>now()]);
+            return back()->with('success','Property approved');
+        })->name('properties.approve');
+        Route::post('/properties/{property}/reject', function($id){
+            if (!Schema::hasTable('properties')) abort(404);
+            DB::table('properties')->where('id',$id)->update(['status'=>'rejected','approved_by'=>Auth::id(),'approved_at'=>now(),'updated_at'=>now()]);
+            return back()->with('success','Property rejected');
+        })->name('properties.reject');
+        Route::post('/properties/{property}/feature-toggle', function($id){
+            if (!Schema::hasTable('properties')) abort(404);
+            $p = DB::table('properties')->where('id',$id)->first(['featured']);
+            if (!$p) abort(404);
+            DB::table('properties')->where('id',$id)->update(['featured'=>!$p->featured,'updated_at'=>now()]);
+            return back()->with('success','Property feature toggled');
+        })->name('properties.feature');
 
         // Applications list API (paginated)
         Route::get('/api/applications', function () {

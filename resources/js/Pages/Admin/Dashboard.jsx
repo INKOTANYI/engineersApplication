@@ -56,7 +56,7 @@ export default function Dashboard({ stats = {}, recentUsers = [], recentCompanie
             <Head title="Admin Dashboard" />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <Link href={route('admin.users.index')} className="group block text-left rounded-xl border border-emerald-200 bg-white p-5 shadow-sm transition hover:shadow-md hover:border-emerald-300">
+                <Link href={route('admin.users.index')} className="group block text-left rounded-2xl border border-emerald-200 bg-white/95 p-5 shadow-sm ring-1 ring-emerald-200/60 transition hover:-translate-y-0.5 hover:shadow-lg hover:border-emerald-300">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-gray-700">
                             <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
@@ -68,9 +68,9 @@ export default function Dashboard({ stats = {}, recentUsers = [], recentCompanie
                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 ring-1 ring-emerald-100">Manage</span>
                     </div>
                     <div className="mt-2 text-3xl font-semibold text-gray-900">{stats.users || 0}</div>
-                    <div className="mt-3 h-1 w-16 rounded bg-emerald-500/80 group-hover:w-20 transition-all" />
+                    <div className="mt-3 h-1 w-16 rounded bg-emerald-500/80 transition-all group-hover:w-20" />
                 </Link>
-                <button onClick={() => setCompaniesOpen(true)} className="group text-left rounded-xl border border-emerald-200 bg-white p-5 shadow-sm transition hover:shadow-md hover:border-emerald-300">
+                <button onClick={() => setCompaniesOpen(true)} className="group text-left rounded-2xl border border-emerald-200 bg-white/95 p-5 shadow-sm ring-1 ring-emerald-200/60 transition hover:-translate-y-0.5 hover:shadow-lg hover:border-emerald-300">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-gray-700">
                             <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
@@ -82,9 +82,9 @@ export default function Dashboard({ stats = {}, recentUsers = [], recentCompanie
                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 ring-1 ring-emerald-100">Manage</span>
                     </div>
                     <div className="mt-2 text-3xl font-semibold text-gray-900">{stats.companies || 0}</div>
-                    <div className="mt-3 h-1 w-16 rounded bg-emerald-500/80 group-hover:w-20 transition-all" />
+                    <div className="mt-3 h-1 w-16 rounded bg-emerald-500/80 transition-all group-hover:w-20" />
                 </button>
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div className="rounded-2xl border border-gray-200 bg-white/95 p-5 shadow-sm ring-1 ring-gray-200/60 transition hover:-translate-y-0.5 hover:shadow-lg">
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-gray-50 text-gray-700 ring-1 ring-gray-200">
                             {/* Briefcase icon */}
@@ -93,9 +93,9 @@ export default function Dashboard({ stats = {}, recentUsers = [], recentCompanie
                         <span>Jobs</span>
                     </div>
                     <div className="mt-2 text-3xl font-semibold text-gray-900">{stats.jobs || 0}</div>
-                    <div className="mt-3 h-1 w-16 rounded bg-gray-200" />
+                    <div className="mt-3 h-1 w-16 rounded bg-gray-300/90" />
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div className="rounded-2xl border border-gray-200 bg-white/95 p-5 shadow-sm ring-1 ring-gray-200/60 transition hover:-translate-y-0.5 hover:shadow-lg">
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-gray-50 text-gray-700 ring-1 ring-gray-200">
                             {/* File icon */}
@@ -104,9 +104,9 @@ export default function Dashboard({ stats = {}, recentUsers = [], recentCompanie
                         <span>Applications</span>
                     </div>
                     <div className="mt-2 text-3xl font-semibold text-gray-900">{stats.applications || 0}</div>
-                    <div className="mt-3 h-1 w-16 rounded bg-gray-200" />
+                    <div className="mt-3 h-1 w-16 rounded bg-gray-300/90" />
                 </div>
-                <button onClick={() => setSupportOpen(true)} className="group text-left rounded-xl border border-indigo-200 bg-white p-5 shadow-sm transition hover:shadow-md hover:border-indigo-300">
+                <button onClick={() => setSupportOpen(true)} className="group text-left rounded-2xl border border-indigo-200 bg-white/95 p-5 shadow-sm ring-1 ring-indigo-200/60 transition hover:-translate-y-0.5 hover:shadow-lg hover:border-indigo-300">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-gray-700">
                             <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
@@ -118,7 +118,7 @@ export default function Dashboard({ stats = {}, recentUsers = [], recentCompanie
                         <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-700 ring-1 ring-indigo-100">Open</span>
                     </div>
                     <div className="mt-2 text-3xl font-semibold text-gray-900">{stats.support_open || 0}</div>
-                    <div className="mt-3 h-1 w-16 rounded bg-indigo-500/80 group-hover:w-20 transition-all" />
+                    <div className="mt-3 h-1 w-16 rounded bg-indigo-500/80 transition-all group-hover:w-20" />
                 </button>
             </div>
 

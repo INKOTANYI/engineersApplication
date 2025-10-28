@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import ContactSupportModal from '@/Components/ContactSupportModal.jsx';
 
 export default function JobsPublicIndex() {
   const { filters, categories = [], provinces = [] } = usePage().props;
@@ -21,6 +22,8 @@ export default function JobsPublicIndex() {
   const [resultPopup, setResultPopup] = useState({ open: false, ok: false, msg: '' });
   const [modalStage, setModalStage] = useState('details');
   const [innerOpen, setInnerOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportPrefill, setSupportPrefill] = useState({ subject: '', message: '' });
 
   useEffect(() => {
     const loadDistricts = async () => {
@@ -120,26 +123,26 @@ export default function JobsPublicIndex() {
       <div className="py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <form onSubmit={submitFilters} className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Search title/company" className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200/60" />
-            <select value={category} onChange={(e)=>setCategory(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200/60">
+            <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Search title/company" className="rounded-md border-gray-300 text-sm shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200/60" />
+            <select value={category} onChange={(e)=>setCategory(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200/60">
               <option value="">All types</option>
               {categories.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}
             </select>
-            <select value={provinceId} onChange={(e)=>setProvinceId(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200/60">
+            <select value={provinceId} onChange={(e)=>setProvinceId(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200/60">
               <option value="">Province</option>
               {provinces.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <select value={districtId} onChange={(e)=>setDistrictId(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200/60">
+            <select value={districtId} onChange={(e)=>setDistrictId(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200/60">
               <option value="">District</option>
               {districts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
-            <select value={sectorId} onChange={(e)=>setSectorId(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200/60">
+            <select value={sectorId} onChange={(e)=>setSectorId(e.target.value)} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200/60">
               <option value="">Sector</option>
               {sectors.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             <div className="flex items-center gap-2">
-              <button type="submit" className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700">Filter</button>
-              <select value={per} onChange={(e)=>setPer(Number(e.target.value))} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-400 focus:ring focus:ring-emerald-200/60">
+              <button type="submit" className="rounded-md bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-600">Filter</button>
+              <select value={per} onChange={(e)=>setPer(Number(e.target.value))} className="rounded-md border-gray-300 text-sm shadow-sm focus:border-blue-600 focus:ring focus:ring-blue-200/60">
                 {[12,24,48].map(n => <option key={n} value={n}>{n}/page</option>)}
               </select>
             </div>
@@ -164,10 +167,11 @@ export default function JobsPublicIndex() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-3">
                     {j.applied ? (
-                      <button disabled className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white opacity-80">APPLIED</button>
+                      <button disabled className="rounded-md bg-blue-400 px-3 py-1.5 text-sm font-semibold text-white opacity-80">APPLIED</button>
                     ) : (
                       <button onClick={() => openJobModal(j.id)} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white shadow hover:bg-blue-700">APPLY</button>
                     )}
+                    <button onClick={()=>{ setSupportPrefill({ subject: `Job Inquiry: ${j.title}`, message: `Hello, I'm interested in the job "${j.title}" at ${j.company}.\n\nCould you please provide more details?` }); setSupportOpen(true); }} className="rounded-md bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-600">Contact</button>
                     <Countdown to={j.deadline} />
                   </div>
                 </div>
@@ -181,7 +185,7 @@ export default function JobsPublicIndex() {
           {list?.links && (
             <div className="mt-6 flex items-center justify-end gap-2">
               {list.links.map((l, i) => (
-                <button key={i} disabled={!l.url} onClick={async ()=>{ if(l.url){ const res = await fetch(l.url.replace(window.location.origin,'')); const data = await res.json(); setList(data);} }} className={`rounded-md px-3 py-1.5 text-sm ${l.active ? 'bg-emerald-600 text-white' : (l.url ? 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50' : 'bg-gray-100 text-gray-400')}`} dangerouslySetInnerHTML={{ __html: l.label }} />
+                <button key={i} disabled={!l.url} onClick={async ()=>{ if(l.url){ const res = await fetch(l.url.replace(window.location.origin,'')); const data = await res.json(); setList(data);} }} className={`rounded-md px-3 py-1.5 text-sm ${l.active ? 'bg-blue-600 text-white' : (l.url ? 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50' : 'bg-gray-100 text-gray-400')}`} dangerouslySetInnerHTML={{ __html: l.label }} />
               ))}
             </div>
           )}
@@ -282,7 +286,7 @@ export default function JobsPublicIndex() {
               </div>
               <div>
                 <div className="mb-2 text-sm text-gray-700">Add your motivation letter for <span className="font-semibold">{modalJob?.title}</span>.</div>
-                <textarea value={motivation} onChange={e=>setMotivation(e.target.value)} rows={6} className="w-full rounded-md border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-emerald-400 focus:ring focus:ring-emerald-200/60" placeholder="Write your motivation letter here…" />
+                <textarea value={motivation} onChange={e=>setMotivation(e.target.value)} rows={6} className="w-full rounded-md border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-blue-600 focus:ring focus:ring-blue-200/60" placeholder="Write your motivation letter here…" />
                 {applyState.error && <div className="mt-2 text-sm text-red-600">{applyState.error}</div>}
                 <div className="mt-3 flex items-center justify-end gap-2">
                   <button disabled={applyState.sending} onClick={()=>setInnerOpen(false)} className={`rounded-md px-3 py-1.5 text-sm ring-1 ring-gray-200 ${applyState.sending ? 'opacity-60' : 'hover:bg-gray-50'}`}>Cancel</button>
@@ -293,6 +297,7 @@ export default function JobsPublicIndex() {
           </div>
         )}
       </div>
+      <ContactSupportModal open={supportOpen} onClose={()=>setSupportOpen(false)} initialSubject={supportPrefill.subject} initialMessage={supportPrefill.message} />
     </AuthenticatedLayout>
   );
 }

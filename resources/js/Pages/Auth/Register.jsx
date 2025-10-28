@@ -93,23 +93,43 @@ export default function Register() {
         <GuestLayout>
             <Head title="Register" />
 
-            <div className="mx-auto w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8">
-                <div className="mb-6 flex rounded-lg bg-gray-100 p-1 text-sm font-medium">
-                    <Link
-                        href={route('login')}
-                        className="flex-1 rounded-md px-4 py-2 text-center text-gray-700 hover:text-gray-900"
+            <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-3xl shadow-2xl">
+                <div className="grid grid-cols-1 lg:grid-cols-2">
+                    <div
+                        className="relative hidden min-h-[560px] lg:block"
+                        style={{
+                            backgroundImage: "linear-gradient(rgba(30,58,138,0.35), rgba(29,78,216,0.35)), url('/images/image8.jpg')",
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                            backgroundColor: '#1E3A8A',
+                            filter: 'saturate(1.05) contrast(1.02)'
+                        }}
                     >
-                        Login
-                    </Link>
-                    <div className="flex-1 rounded-md bg-green-500 px-4 py-2 text-center text-white">
-                        Register
+                        <div className="absolute inset-0 flex items-center justify-center p-6">
+                            <div className="rounded-2xl bg-white/90 px-6 py-4 text-center shadow-xl">
+                                <h2 className="text-xl font-semibold text-blue-900">Engineering Market Solution</h2>
+                                <p className="text-sm text-blue-700">Build your engineering profile and apply fast</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                    <div className="relative flex min-h-[560px] items-center justify-center bg-blue-50 p-4 sm:p-8">
+                        <div className="w-full max-w-xl rounded-3xl border border-blue-100 bg-white p-6 shadow-2xl ring-1 ring-blue-100 transition-all duration-300 sm:p-8">
+                            <div className="mb-6 flex rounded-lg bg-white p-1 text-sm font-medium shadow-sm">
+                                <Link
+                                    href={route('login')}
+                                    className="flex-1 rounded-md px-4 py-2 text-center text-gray-700 hover:text-gray-900"
+                                >
+                                    Login
+                                </Link>
+                                <div className="flex-1 rounded-md bg-blue-700 px-4 py-2 text-center text-white">
+                                    Register
+                                </div>
+                            </div>
 
-                <h1 className="mb-2 text-center text-2xl font-semibold text-gray-900">Create Account</h1>
-                <p className="mb-6 text-center text-sm text-gray-500">Join Umuganwa to post and find jobs</p>
+                            <h1 className="mb-2 text-center text-2xl font-semibold text-gray-900">Create Account</h1>
+                            <p className="mb-6 text-center text-sm text-gray-500">Join Engineering Market Solution</p>
 
-                <form onSubmit={submit} className="space-y-4">
+                            <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
                             <InputLabel htmlFor="first_name" value="First name" />
@@ -117,7 +137,7 @@ export default function Register() {
                                 id="first_name"
                                 name="first_name"
                                 value={data.first_name}
-                                className="mt-1 block w-full"
+                                className="mt-1 block h-11 w-full rounded-full shadow-sm transition-all duration-200 focus:shadow-md"
                                 autoComplete="given-name"
                                 isFocused={true}
                                 onChange={(e) => setData('first_name', e.target.value)}
@@ -131,7 +151,7 @@ export default function Register() {
                                 id="last_name"
                                 name="last_name"
                                 value={data.last_name}
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full h-11 rounded-full"
                                 autoComplete="family-name"
                                 onChange={(e) => setData('last_name', e.target.value)}
                                 required
@@ -146,7 +166,7 @@ export default function Register() {
                             id="phone"
                             name="phone"
                             value={data.phone}
-                            className="mt-1 block w-full"
+                            className="mt-1 block w-full h-11 rounded-full"
                             autoComplete="tel"
                             onChange={(e) => setData('phone', e.target.value)}
                             required
@@ -161,7 +181,7 @@ export default function Register() {
                             type="email"
                             name="email"
                             value={data.email}
-                            className="mt-1 block w-full"
+                            className="mt-1 block w-full h-11 rounded-full"
                             autoComplete="username"
                             onChange={(e) => setData('email', e.target.value)}
                             required
@@ -177,7 +197,7 @@ export default function Register() {
                                 type="password"
                                 name="password"
                                 value={data.password}
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full h-11 rounded-full"
                                 autoComplete="new-password"
                                 onChange={(e) => setData('password', e.target.value)}
                                 required
@@ -197,8 +217,8 @@ export default function Register() {
                                                 : passwordStrength === 3
                                                 ? 'w-3/5 bg-yellow-400'
                                                 : passwordStrength === 4
-                                                ? 'w-4/5 bg-emerald-400'
-                                                : 'w-full bg-green-500'
+                                                ? 'w-4/5 bg-blue-400'
+                                                : 'w-full bg-blue-700'
                                         }`}
                                     />
                                 </div>
@@ -215,7 +235,7 @@ export default function Register() {
                                 type="password"
                                 name="password_confirmation"
                                 value={data.password_confirmation}
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full h-11 rounded-full"
                                 autoComplete="new-password"
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 required
@@ -225,7 +245,7 @@ export default function Register() {
                     </div>
 
                     <PrimaryButton
-                        className="mt-2 w-full justify-center rounded-md bg-green-500 hover:bg-green-600 focus:bg-green-600"
+                        className="mt-2 w-full justify-center rounded-full py-3 shadow hover:shadow-md"
                         disabled={
                             processing ||
                             checking ||
@@ -247,12 +267,15 @@ export default function Register() {
                         Already registered?{' '}
                         <Link
                             href={route('login')}
-                            className="font-medium text-indigo-600 hover:text-indigo-500"
+                            className="font-medium text-blue-700 hover:text-blue-800"
                         >
                             Log in
                         </Link>
                     </div>
                 </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </GuestLayout>
     );
